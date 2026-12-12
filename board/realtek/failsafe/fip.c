@@ -169,7 +169,10 @@ int rtk_loader_preserves_device(const void *next_data, size_t next_size,
 	    !gpt_checksums_valid(current) || !gpt_checksums_valid(next) ||
 	    !gpt_fip_sizes_valid(current, next) || !gpt_fip_sizes_valid(next, next) ||
 	    !same_boot_layout(current, next, 0, RTK_FIP0_OFFSET) ||
-	    !same_boot_layout(current, next, 0x1c0000, RTK_BOOT_SIZE)) return -1;
+	    !same_boot_layout(current, next, RTK_FIP0_OFFSET + RTK_FIP_SIZE,
+			      RTK_FIP1_OFFSET) ||
+	    !same_boot_layout(current, next, RTK_FIP1_OFFSET + RTK_FIP_SIZE,
+			      RTK_BOOT_SIZE)) return -1;
 	/* An interrupted update may leave old/new BL33s or one invalid ToC. */
 	for (i = 0; i < 2; i++) {
 		if (rtk_fip_parse(current + offsets[i], RTK_FIP_SIZE, &old)) continue;

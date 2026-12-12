@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0+
+if TARGET_GENERIC_X67S
+config SYS_BOARD
+	default "x67s"
+config SYS_VENDOR
+	default "generic"
+endif

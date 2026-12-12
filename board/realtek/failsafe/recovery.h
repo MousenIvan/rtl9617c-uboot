@@ -15,10 +15,26 @@
 #include "storage_job.h"
 
 /* Boot area: the platform firmware, in two identical FIP copies. */
+#ifdef CONFIG_RTK_BOOT_SIZE
+#define RTK_BOOT_SIZE		((unsigned int)CONFIG_RTK_BOOT_SIZE)
+#else
 #define RTK_BOOT_SIZE		0x200000U
+#endif
+#ifdef CONFIG_RTK_FIP_SIZE
+#define RTK_FIP_SIZE		((unsigned int)CONFIG_RTK_FIP_SIZE)
+#else
 #define RTK_FIP_SIZE		0xc0000U
+#endif
+#ifdef CONFIG_RTK_FIP0_OFFSET
+#define RTK_FIP0_OFFSET		((unsigned int)CONFIG_RTK_FIP0_OFFSET)
+#else
 #define RTK_FIP0_OFFSET		0x40000U
+#endif
+#ifdef CONFIG_RTK_FIP1_OFFSET
+#define RTK_FIP1_OFFSET		((unsigned int)CONFIG_RTK_FIP1_OFFSET)
+#else
 #define RTK_FIP1_OFFSET		0x100000U
+#endif
 
 struct rtk_payload {
 	const unsigned char *data;

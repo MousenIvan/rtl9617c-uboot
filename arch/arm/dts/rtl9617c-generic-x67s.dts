@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/dts-v1/;
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/input.h>
+#include "rtl9617c.dtsi"
+
+/ {
+	model = "Generic X67S";
+	compatible = "generic,x67s-rtl9615c", "realtek,rtl9615c", "realtek,rtl9617c";
+
+	aliases {
+		serial0 = &uart0;
+		ethernet0 = &eth;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	buttons {
+		compatible = "gpio-keys";
+
+		reset {
+			label = "reset";
+			linux,code = <KEY_RESTART>;
+			/* Stock DTB: bank 0 pin 8, active low */
+			gpios = <&gpio0 8 GPIO_ACTIVE_LOW>;
+		};
+	};
+};
+
+/*
+ * Stock 128 MiB ESMT F50L1G41LB SPI-NAND partition table:
+ *   mtdparts=ca_spinand_flash:2816K(boot),256K@0x340000(env),
+ *            256K@0x380000(env2),256K@0x3c0000(static_conf),
+ *            125696K@0x400000(ubi_device)
+ */
+&spi_nand {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		boot@0 {
+			label = "boot";
+			reg = <0x0 0x2c0000>;
+		};
+
+		/* 0x2c0000-0x340000: unowned reserved gap, matching stock. */
+		env@340000 {
+			label = "env";
+			reg = <0x340000 0x40000>;
+		};
+
+		env2@380000 {
+			label = "env2";
+			reg = <0x380000 0x40000>;
+		};
+
+		static_conf@3c0000 {
+			label = "static_conf";
+			reg = <0x3c0000 0x40000>;
+		};
+
+		ubi_device@400000 {
+			label = "ubi_device";
+			reg = <0x400000 0x7ac0000>;
+		};
+	};
+};
+
+/*
+ * X67S has 1x 10G RJ45 (external RTL8261N on Port 6 / MDIO 8, handled by Linux)
+ * and 1x 1G RJ45 (internal GPHY Port 0 / MDIO 1). Declare the four internal
+ * GPHY ports (matching TYFCA1) so auto_scan_active_port finds the wired 1GE jack.
+ */
+&eth {
+	p0-phy-config = <1 0>;
+	p1-phy-config = <2 0>;
+	p2-phy-config = <3 0>;
+	p3-phy-config = <4 0>;
+};

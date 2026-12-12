@@ -85,6 +85,8 @@ int rtk_install_boot(const void *image, size_t size,
 		{ RTK_FIP1_OFFSET, RTK_FIP_SIZE },
 		{ RTK_FIP0_OFFSET, RTK_FIP_SIZE },
 		{ 0, RTK_FIP0_OFFSET },
+		{ RTK_FIP0_OFFSET + RTK_FIP_SIZE,
+		  RTK_FIP1_OFFSET - (RTK_FIP0_OFFSET + RTK_FIP_SIZE) },
 		{ RTK_FIP1_OFFSET + RTK_FIP_SIZE,
 		  RTK_BOOT_SIZE - RTK_FIP1_OFFSET - RTK_FIP_SIZE },
 	};
@@ -112,6 +114,8 @@ int rtk_install_boot(const void *image, size_t size,
 	}
 	/* Both FIPs go first: an interruption later still leaves one bootable. */
 	for (i = 0; i < ARRAY_SIZE(order); i++) {
+		if (!order[i].size)
+			continue;
 		ret = rtk_mtd_write(mtd, order[i].offset,
 				    input + order[i].offset, order[i].size,
 				    job, done, RTK_BOOT_SIZE, false);
