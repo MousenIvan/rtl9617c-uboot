@@ -61,8 +61,11 @@
  * ubi_device therefore declares size 0, which is MTDPART_SIZ_FULL: the
  * partition layer resolves it to master->size - offset at probe time (see
  * add_mtd_partitions_of() in drivers/mtd/mtdpart.c). A 128MiB die yields
- * 126976KiB exactly as the vendor had it, and a 256MiB die yields
- * 260096KiB with no source change. Anything that needs the whole-die size
+ * 0x7CC0000 (127744KiB), and a 256MiB die yields 0xFCC0000 (258816KiB),
+ * with no source change. Both are the vendor's own figure plus the trailing
+ * slack the vendor left unowned: 6 blocks (768KiB) on 128MiB, 56 blocks
+ * (7MiB) on 256MiB. Those blocks are erased in the stock image, so UBI just
+ * adds them to its free pool. Anything that needs the whole-die size
  * asks the MTD layer at run time - board/vsol/v2905h/layout.c does exactly
  * that through get_mtd_device_nm("nand0").
  */
