@@ -43,6 +43,12 @@ static int rtk_board_env_init(void)
 
 void rtk_board_late_env(void)
 {
+	/*
+	 * Make LMB skip the platform-private DRAM holes (NI packet memory,
+	 * coherent buffers, boot window) so uploads and RAM boots no longer
+	 * get placed on top of them. Runs after initr_lmb().
+	 */
+	rtl9617c_lmb_reserve();
 	rtk_board_env_init();
 }
 

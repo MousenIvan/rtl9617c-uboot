@@ -16,6 +16,7 @@
 #include <linux/psci.h>
 #include <asm/arch/registers.h>
 #include <asm/arch/soc.h>
+#include <lmb.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -171,6 +172,41 @@ bool rtl9617c_memory_is_reserved(ulong start, size_t size)
 			return true;
 
 	return false;
+}
+
+/*
+ * Publish the same ranges to LMB so allocations are placed around them
+ * instead of being rejected after the fact.
+ *
+ * fs_mem_alloc() (the web recovery's buffer) asks LMB for memory below the
+ * stack and then refuses anything that lands in rtl9617c_reserved[]. LMB
+ * always picked the highest free address, so on a 256 MiB part any request
+ * larger than the 2.6 MiB gap above the NI coherent buffers landed on
+ * 0xbc48000 and was thrown away - every recovery upload or RAM boot of a
+ * real image failed with "not enough free RAM" while 191 MiB was free.
+ * Reserving the holes here lets LMB step over them and find the large free
+ * ranges below (0x02400000..0x09000000 and 0x0aa50000..0x0bc48000).
+ *
+ * Called from rtk_board_late_env(), after initr_lmb() has run.
+ */
+void rtl9617c_lmb_reserve(void)
+{
+#if CONFIG_IS_ENABLED(LMB)
+	unsigned int i;
+
+	for (i = 0; i < ARRAY_SIZE(rtl9617c_reserved); i++) {
+		phys_addr_t begin = rtl9617c_reserved[i].begin;
+
+		/*
+		 * lmb_reserve() is file-local; allocating at a fixed address
+		 * goes through the same reservation path. The BL31 window sits
+		 * above the last available bank and is simply rejected there.
+		 */
+		lmb_alloc_mem(LMB_MEM_ALLOC_ADDR, 0, &begin,
+			      rtl9617c_reserved[i].end - rtl9617c_reserved[i].begin,
+			      LMB_NOOVERWRITE);
+	}
+#endif
 }
 
 /* Stop every NI MAC before the hand-off, as the stock firmware does. */

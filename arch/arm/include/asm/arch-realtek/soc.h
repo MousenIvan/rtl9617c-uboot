@@ -100,6 +100,9 @@ u32 rtl9617c_dram_size_mb(void);
  */
 bool rtl9617c_memory_is_reserved(ulong start, size_t size);
 
+/* Reserve the platform's private DRAM ranges in LMB (after initr_lmb()). */
+void rtl9617c_lmb_reserve(void);
+
 /* Watchdog and packet memory set-up, called from board_init(). */
 void rtl9617c_early_init(void);
 
