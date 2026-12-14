@@ -92,6 +92,25 @@ u32 rtl9617c_dram_size_mb(void)
 	return readl(RTL9617C_BL2_DRAM_MB);
 }
 
+/*
+ * U-Boot's own allocations stop 16 MiB below the top of DRAM, the same place
+ * the vendor U-Boot stops. TF-A owns the tail (tz_buffer in the last 256 KiB,
+ * tz_smc_buf at 0x0eeff000) and a store there is answered with an
+ * asynchronous external abort - on a 256 MiB part the default ram_top of
+ * 0x10000000 put relocaddr at 0x0ff46000, whose relocation copy and BSS clear
+ * ran into tz_buffer and raised SError (DFSC 0x11) inside relocate_code.
+ * gd->ram_size is left alone so the kernel still gets the whole part.
+ */
+phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+{
+	phys_size_t size = gd->ram_size;
+
+	if (size > RTL9617C_USABLE_RAM_RESERVE)
+		size -= RTL9617C_USABLE_RAM_RESERVE;
+
+	return size;
+}
+
 void rtl9617c_early_init(void)
 {
 	unsigned int i;

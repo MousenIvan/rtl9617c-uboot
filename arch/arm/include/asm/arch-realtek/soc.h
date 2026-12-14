@@ -35,6 +35,17 @@
 #define RTL9617C_SECURE_DRAM_START	0x0eeff000
 #define RTL9617C_SECURE_DRAM_END		0x0f000000
 
+/*
+ * The top of DRAM is not ours. The vendor DTB reserves tz_buffer in the last
+ * 256 KiB (0x0ffc0000..0x10000000 on a 256 MiB part, tz_smc_buf at
+ * 0x0eeff000), and the vendor U-Boot keeps its whole footprint 16 MiB below
+ * the top: relocaddr 0x0ef65000 with its reserved block ending at 0x0f000000.
+ * A store into that area is answered with an asynchronous external abort, so
+ * U-Boot must not relocate, place its stack or clear BSS there. Only U-Boot's
+ * own allocations are capped - gd->ram_size stays whole for the kernel.
+ */
+#define RTL9617C_USABLE_RAM_RESERVE	0x1000000
+
 /* BL2 publishes the trained DRAM capacity here, in MiB. */
 #define RTL9617C_BL2_DRAM_MB	0x0111100c
 
