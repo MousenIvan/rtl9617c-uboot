@@ -32,6 +32,10 @@ config TARGET_YOUHUA_PT1570_H10_CU_2P5G
 config TARGET_VSOL_V2905H
 	bool "VSOL V2905H"
 	select SOC_RTL9617C
+	# The top 16 MiB of DRAM belong to TF-A (tz_buffer / tz_smc_buf).
+	# board_get_usable_ram_top() already keeps U-Boot itself below it;
+	# this keeps LMB (bootm / FIT allocations) from handing it out too.
+	select LMB_LIMIT_DMA_BELOW_RAM_TOP
 
 source "board/tianyi/tyfza1/Kconfig"
 source "board/tianyi/tyfca1/Kconfig"
