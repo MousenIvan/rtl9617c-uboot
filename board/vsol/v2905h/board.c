@@ -29,8 +29,9 @@
  * Ports 0..3 -> PHY 1..4, enabled. Port 4 is disabled in both scfg copies.
  * Port 5 (interface 0x02) and port 6 (interface 0x08, the one the switch
  * counts in XGE_PORT_BIT_MAP) are enabled but are not GPHY ports: port 6 is
- * the 10G MAC, and U-Boot drives neither. The four GE jacks are the four
- * internal GPHYs, one for one.
+ * the 10G jack, which config_hs.xml names in HW_CWMP_PRODUCTCLASS
+ * ("10G-EPON+10GE+4GE+USB"). U-Boot drives neither. The four GE jacks are the
+ * four internal GPHYs, one for one.
  *
  *   !!! BRING-UP CHECK !!!
  *   If the recovery page never gets a link, the first thing to re-check is

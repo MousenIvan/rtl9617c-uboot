@@ -103,13 +103,14 @@ static const struct rtk_board_variant v2905h_variant = {
 	.nr_lamps = ARRAY_SIZE(v2905h_lamps),
 	.pwr = { .pin = 11 },		/* LED_PWR_G, bank 0 pin 11, active high */
 	/*
-	 * Only the jacks with a panel lamp are named. The switch also enables
-	 * port 6 (XGE_PORT_BIT_MAP = 0x40) and lists it in NE_INTF_PORTS1,
-	 * but no GPIO lamp and no silkscreen evidence ties it to a visible
-	 * jack, so the recovery page does not claim one - see the PHY table in
-	 * arch/arm/dts/rtl9617c-vsol-v2905h.dts for the full port map.
+	 * The panel is stated by the unit itself: config_hs.xml carries
+	 * HW_CWMP_PRODUCTCLASS = "10G-EPON+10GE+4GE+USB", and the switch
+	 * agrees - GE_PORT_BIT_MAP 0x1F, XGE_PORT_BIT_MAP 0x40, PON on port 7
+	 * (NE_INTF_PORTS0). The 10G jack has no GPIO lamp (the switch drives
+	 * its LED from GLOBAL_LED_* instead), so it takes no part in the sweep,
+	 * but it is on the box and belongs in the description.
 	 */
-	.ports = "4×GE",
+	.ports = "10GE + 4×GE",
 };
 
 static const struct rtk_board_desc v2905h_desc = {

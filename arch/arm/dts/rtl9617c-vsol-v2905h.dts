@@ -56,10 +56,12 @@
  * phy_id = -1 from init_port_map() and is simply not probed.
  *
  * Port 6 (the 10G MAC) and port 7 (PON) are left out for a different reason:
- * they are real and enabled, but they are not GPHYs. Port 6 needs an XGMII
- * link partner and a SerDes mode this driver never finishes bringing up, and
- * the recovery page only ever needs one working jack. Port 5 is not in
- * NE_INTF_PORTS1 at all, so it never reaches the OS either.
+ * they are real and enabled, but they are not GPHYs. Port 6 is the 10G jack -
+ * HW_CWMP_PRODUCTCLASS in config_hs.xml reads "10G-EPON+10GE+4GE+USB" and the
+ * switch counts it in XGE_PORT_BIT_MAP - and it needs an XGMII link partner and
+ * a SerDes mode this driver never finishes bringing up. The recovery page only
+ * ever needs one working jack. Port 5 is not in NE_INTF_PORTS1 at all, so it
+ * never reaches the OS either.
  *
  * ni_auto_scan_active_port() walks whatever is declared here and adopts the
  * first port that reports link, so all four are listed rather than the one we
