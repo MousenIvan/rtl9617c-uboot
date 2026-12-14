@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/dts-v1/;
+
+#include "rtl9617c-vsol-v2905h.dtsi"
+
+/ {
+	model = "VSOL V2905H";
+	compatible = "vsol,v2905h", "realtek,rtl9617c";
+};
+
+/*
+ * PHY wiring. Nothing here is guessed from the panel - it comes from the two
+ * places the vendor actually stated it, both of which are on the flash:
+ *
+ *   mtd5 ubi_Config / default_scfg.txt (as shipped)
+ *     CFG_ID_PHY_BASE_ADDR       = {0x01,0x02,0x03,0x04,0x07,0x05,0x09,0x08}
+ *     CFG_ID_PHY_INTERFACE       = {0x00,0x00,0x00,0x00,0x0a,0x00,0x0c,0x00}
+ *     CFG_ID_RTK_PHY_PORT_ENABLE = {1,   1,   1,   1,   0,   1,   0,   0}
+ *     CFG_ID_GE_PORT_BIT_MAP     = 0x1F        ports 0..4 are GE
+ *     CFG_ID_XGE_PORT_BIT_MAP    = 0x40        port 6 is the 10G MAC
+ *     CFG_ID_NE_INTF_PORTS0      = {0x07,...}  PON is switch port 7
+ *     CFG_ID_NE_INTF_PORTS1      = {0x00,0x01,0x02,0x03,0x04,0x06,...}
+ *
+ *   mtd5 ubi_Config / scfg.txt (the live override, and what actually boots)
+ *     CFG_ID_PHY_BASE_ADDR       = {0x01,0x02,0x03,0x04,0x07,0x05,0x08,0x09}
+ *     CFG_ID_PHY_INTERFACE       = {0x00,0x00,0x00,0x00,0x0a,0x02,0x08,0x08}
+ *     CFG_ID_RTK_PHY_PORT_ENABLE = {1,   1,   1,   1,   0,   1,   1,   0}
+ *
+ *   mtd6/mtd9 vendor DTB
+ *     ext_gphy/port_mapping_phyAddr = <0x04 0x07 0x06 0x08>
+ *     ext_gphy/gpio_mdc   = <0x82>   bank 4 pin 2, global 130
+ *     ext_gphy/gpio_reset = <0x80>   bank 4 pin 0, global 128
+ *
+ * Reading the scfg arrays by logical switch port index:
+ *
+ *   port 0  phy 1  interface 0x00  enabled   internal GPHY, GE, LAN1
+ *   port 1  phy 2  interface 0x00  enabled   internal GPHY, GE, LAN2
+ *   port 2  phy 3  interface 0x00  enabled   internal GPHY, GE, LAN3
+ *   port 3  phy 4  interface 0x00  enabled   internal GPHY, GE, LAN4
+ *   port 4  phy 7  interface 0x0a  DISABLED  external PHY on the bit-bang bus
+ *   port 5  phy 5  interface 0x02  enabled   internal, not in NE_INTF_PORTS1
+ *   port 6  phy 8  interface 0x08  enabled   10G MAC, XGE_PORT_BIT_MAP
+ *   port 7  phy 9  interface 0x08  disabled  PON
+ *
+ * Interface 0x00 is the switch's own GPHY block, and PHY_BASE_ADDR 1..4 is
+ * exactly the internal MDIO range the driver probes - which is why ports 0..3
+ * are declared as <1 0> .. <4 0>, the same four lines TYFZA1 and PT1570 use.
+ * The panel has four GE jacks (LED_EPHY0..3 in the vendor LED node, one GPIO
+ * lamp each) and these are their four PHYs, one for one.
+ *
+ * Port 4 is deliberately left out. It is the external PHY, it answers on MDIO
+ * 7 only through the bit-banged bus hanging off bank 4 (gpio_mdc 130, reset
+ * 128), and both scfg copies disable it - the external footprint is not
+ * populated on this SKU. Declaring it would make U-Boot probe a part that is
+ * not there over a bus this driver does not drive; an undeclared port keeps
+ * phy_id = -1 from init_port_map() and is simply not probed.
+ *
+ * Port 6 (the 10G MAC) and port 7 (PON) are left out for a different reason:
+ * they are real and enabled, but they are not GPHYs. Port 6 needs an XGMII
+ * link partner and a SerDes mode this driver never finishes bringing up, and
+ * the recovery page only ever needs one working jack. Port 5 is not in
+ * NE_INTF_PORTS1 at all, so it never reaches the OS either.
+ *
+ * ni_auto_scan_active_port() walks whatever is declared here and adopts the
+ * first port that reports link, so all four are listed rather than the one we
+ * guess is wired first: any of the four jacks can serve the recovery page.
+ */
+&eth {
+	p0-phy-config = <1 0>;
+	p1-phy-config = <2 0>;
+	p2-phy-config = <3 0>;
+	p3-phy-config = <4 0>;
+};

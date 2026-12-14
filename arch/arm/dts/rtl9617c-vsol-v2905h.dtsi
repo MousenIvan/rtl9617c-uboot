@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: GPL-2.0-only
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/input.h>
+#include "rtl9617c.dtsi"
+
+/ {
+	aliases {
+		serial0 = &uart0;
+		ethernet0 = &eth;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	buttons {
+		compatible = "gpio-keys";
+
+		reset {
+			label = "reset";
+			linux,code = <KEY_RESTART>;
+			/*
+			 * Vendor DTB, two independent nodes agree:
+			 *   rtk_gpio/board-reset-gpio = <0x25 0x08 0x01>
+			 *   gpio-keys/btn_reset       = <0x25 0x08 0x01>
+			 * First cell 0x25 is a *global* pin number, not a
+			 * (bank, pin) pair: 0x25 = 37 is past the 32-pin
+			 * width of a bank only if you read it as bank 1 pin 5.
+			 * The vendor LED nodes in the same DTB use the same
+			 * flat numbering (bank * 32 + pin) for their second
+			 * cell, and every V2905H lamp lands in bank 0, so the
+			 * numbering here is the same one: bank 0 pin 8.
+			 *
+			 * The board silkscreen reset button sits on GPIO 8 of
+			 * the first bank - a plain SoC pin, unlike TYFCA1
+			 * whose button is on bank 4 pin 8 (global 136).
+			 *
+			 * THE PIN IS WRITTEN IN TWO PLACES AND THEY MUST AGREE:
+			 *   1. here                     <&gpio0 8 GPIO_ACTIVE_LOW>
+			 *   2. board/vsol/v2905h/desc.c  .reset_pin = 8
+			 * Change one, change the other.
+			 */
+			gpios = <&gpio0 8 GPIO_ACTIVE_LOW>;
+		};
+	};
+};
+
+/*
+ * Flash layout, from the stock environment (mtd1) verbatim:
+ *
+ *   mtdparts=ca_spinand_flash:2048K(boot),256K@0x280000(env),
+ *             256K@0x2C0000(env2),256K@0x300000(static_conf),
+ *             126976K@0x340000(ubi_device)
+ *
+ * The offsets are identical to every other board in this tree; only the
+ * ubi_device length differs, and it differs because the stock unit ships a
+ * 128MiB die while TYFCA1 ships 256MiB. The board is going to be reworked to
+ * a 256MiB die, so the length must not be baked in here.
+ *
+ * ubi_device therefore declares size 0, which is MTDPART_SIZ_FULL: the
+ * partition layer resolves it to master->size - offset at probe time (see
+ * add_mtd_partitions_of() in drivers/mtd/mtdpart.c). A 128MiB die yields
+ * 126976KiB exactly as the vendor had it, and a 256MiB die yields
+ * 260096KiB with no source change. Anything that needs the whole-die size
+ * asks the MTD layer at run time - board/vsol/v2905h/layout.c does exactly
+ * that through get_mtd_device_nm("nand0").
+ */
+&spi_nand {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		boot@0 {
+			label = "boot";
+			reg = <0x0 0x200000>;
+		};
+
+		/* 0x200000-0x280000: unowned, as the vendor left it. */
+		env@280000 {
+			label = "env";
+			reg = <0x280000 0x40000>;
+		};
+
+		env2@2c0000 {
+			label = "env2";
+			reg = <0x2c0000 0x40000>;
+		};
+
+		static_conf@300000 {
+			label = "static_conf";
+			reg = <0x300000 0x40000>;
+		};
+
+		ubi_device@340000 {
+			label = "ubi_device";
+			/* size 0 = MTDPART_SIZ_FULL, see the note above */
+			reg = <0x340000 0>;
+		};
+	};
+};

@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0+
+if TARGET_VSOL_V2905H
+config SYS_BOARD
+	default "v2905h"
+config SYS_VENDOR
+	default "vsol"
+endif

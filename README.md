@@ -10,6 +10,7 @@
 - Youhua PT1570-H10-CT 2.5G
 - Youhua PT1570-H10-CU 2.5G
 - Youhua PT1570-R10-CU 4GE
+- VSOL V2905H
 
 Note: 
 
@@ -21,6 +22,14 @@ The 2.5G external PHY is currently unsupported due to the following reasons:
 2. The ported driver is currently unstable.
 
 Please use a 1GE port instead.
+
+The V2905H is the RTL9615C member of the same platform. It ships with a 128MiB
+SPI-NAND and 256MiB of DDR3L, and both are handled at run time rather than at
+build time: the ubi_device partition is declared as MTDPART_SIZ_FULL and the
+DRAM size is read from BL2, so a reworked unit with 256MiB of flash and 1GiB of
+DRAM boots the same image. Only the four internal GPHYs are driven by U-Boot;
+the external PHY footprint (port 4) is not populated and the 10G MAC (port 6)
+is left to the OS.
 
 ## Build Dependencies
 
@@ -66,6 +75,7 @@ Use these defconfig and device-tree combinations:
 | Youhua PT1570-H10-CT 2.5G | `youhua-pt1570-h10-ct-2p5g_defconfig` | `rtl9617c-youhua-pt1570-h10-ct-2p5g` |
 | Youhua PT1570-H10-CU 2.5G | `youhua-pt1570-h10-cu-2p5g_defconfig` | `rtl9617c-youhua-pt1570-h10-cu-2p5g` |
 | Youhua PT1570-R10-CU 4GE | `youhua-pt1570-r10-cu-4ge_defconfig` | `rtl9617c-youhua-pt1570-r10-cu-4ge` |
+| VSOL V2905H | `vsol-v2905h_defconfig` | `rtl9617c-vsol-v2905h` |
 
 ## Build Release Images
 
