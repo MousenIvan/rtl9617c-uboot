@@ -33,6 +33,11 @@
  * ("10G-EPON+10GE+4GE+USB"). U-Boot drives neither. The four GE jacks are the
  * four internal GPHYs, one for one.
  *
+ * A third source agrees: the vendor DTB's ni_gphy_ictl node carries exactly
+ * four interrupts (SPI 0x3d..0x40), i.e. four GPHY ports - not five, and not
+ * four external PHYs. And the vendor enables ports 0..3 while disabling the
+ * external one, which rules out the jacks hanging off port 4.
+ *
  *   !!! BRING-UP CHECK !!!
  *   If the recovery page never gets a link, the first thing to re-check is
  *   whether the four GE jacks are really the internal GPHYs on this build. The
