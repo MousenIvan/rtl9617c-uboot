@@ -12,6 +12,7 @@
 - Youhua PT1570-H10-CT 2.5G
 - Youhua PT1570-H10-CU 2.5G
 - Youhua PT1570-R10-CU 4GE
+- Generic X67S (RTL9615C/RTL9617C 10G+1G)
 
 ## Notes
 
