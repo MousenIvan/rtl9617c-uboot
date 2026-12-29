@@ -75,6 +75,14 @@
  * and 1x 1G RJ45 (internal GPHY Port 0 / MDIO 1). Declare the four internal
  * GPHY ports (matching TYFCA1) so auto_scan_active_port finds the wired 1GE jack.
  */
+/* X67S (256 MiB DDR3) places BL31 secure DRAM at 0xffc0000-0xfffffff,
+ * not the 512 MiB board's 0xeeff000 window. */
+&{/reserved-memory} {
+	secure@eeff000 {
+		reg = <0 0x0ffc0000 0 0x40000>;
+	};
+};
+
 &eth {
 	p0-phy-config = <1 0>;
 	p1-phy-config = <2 0>;

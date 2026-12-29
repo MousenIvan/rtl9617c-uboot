@@ -32,8 +32,14 @@
  * 0x0eeff000); BL31 itself reports a 256 KiB secure DRAM area inside it. The
  * rest of the bank, from 0x0f000000, is ordinary memory.
  */
+#ifdef CONFIG_TARGET_GENERIC_X67S
+/* 256 MiB X67S: BL31 reports a 256 KiB secure region at the very top of RAM. */
+#define RTL9617C_SECURE_DRAM_START	0x0ffc0000
+#define RTL9617C_SECURE_DRAM_END	0x10000000
+#else
 #define RTL9617C_SECURE_DRAM_START	0x0eeff000
 #define RTL9617C_SECURE_DRAM_END		0x0f000000
+#endif
 
 /* BL2 publishes the trained DRAM capacity here, in MiB. */
 #define RTL9617C_BL2_DRAM_MB	0x0111100c

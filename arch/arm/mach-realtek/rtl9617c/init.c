@@ -140,6 +140,14 @@ static const struct {
 	{ RTL9617C_SECURE_DRAM_START, RTL9617C_SECURE_DRAM_END },	/* secure mailboxes and BL31 */
 };
 
+#ifdef CONFIG_TARGET_GENERIC_X67S
+phys_addr_t board_get_usable_ram_top(phys_size_t total_size)
+{
+	/* Keep U-Boot's relocation and allocations below BL31's secure DRAM. */
+	return min_t(phys_addr_t, gd->ram_top, RTL9617C_SECURE_DRAM_START);
+}
+#endif
+
 bool rtl9617c_memory_is_reserved(ulong start, size_t size)
 {
 	unsigned int i;
