@@ -37,6 +37,7 @@ const struct rtk_recovery_layout *rtk_recovery_layout(void)
 		.nand_dev = "nand0",
 		.boot = &x67s_boot,
 		.ubi_mtd = 4,
+		/* 256 MiB Winbond W25N02KV (stock flash was 128 MiB ESMT F50L1G41LB). */
 		.flash_size = 0x10000000,
 
 		.volumes = x67s_volumes,
